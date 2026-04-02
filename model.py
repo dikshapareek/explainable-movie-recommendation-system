@@ -110,11 +110,32 @@ def personalized(df, user_data):
 
 def generate_explanation(user_data, df):
 
+    # --- Handle empty or broken data ---
+    if user_data is None or user_data.empty:
+        return "Start rating movies to get personalized recommendations 🎯"
+
+    if "rating" not in user_data.columns or "movie" not in user_data.columns:
+        return "Start rating movies to get personalized recommendations 🎯"
+
+    # --- Get liked movies ---
     liked = user_data[user_data["rating"] >= 7]
 
     if liked.empty:
-        return "Start rating movies to get better recommendations 🎯"
+        return "Rate more movies to improve recommendations 🎯"
 
+    genres = []
+
+    for movie in liked["movie"]:
+        match = df[df["Series_Title"] == movie]
+        if not match.empty:
+            genres.extend(match.iloc[0]["Genre"].split(", "))
+
+    if not genres:
+        return "We are still learning your taste 🎬"
+
+    top_genre = max(set(genres), key=genres.count)
+
+    return f"Because you enjoy **{top_genre}** movies 🎬"
     # --- Genre preference ---
     genre_scores = {}
 
